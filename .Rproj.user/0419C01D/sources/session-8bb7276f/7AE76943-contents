@@ -1,0 +1,79 @@
+#
+# This is a Shiny web application. You can run the application by clicking
+# the 'Run App' button above.
+#
+# Find out more about building applications with Shiny here:
+#
+#    http://shiny.rstudio.com/
+#
+
+library(shiny)
+library(shinydashboard)
+library(readr)
+library(ggplot2)
+library(dplyr)
+library(glue)
+library(leaflet)
+library(lubridate)
+library(hanoverbase)
+load("weekends.rda")
+
+madison <- subset(weekends, City == "Madison" & State == "IN")
+
+# ////////////////////////////////////////////////////////////////////////////
+# Setup
+# ////////////////////////////////////////////////////////////////////////////
+
+
+# ////////////////////////////////////////////////////////////////////////////
+# UI
+# ////////////////////////////////////////////////////////////////////////////
+ui <- dashboardPage(
+  skin = "red",
+  dashboardHeader(title = "Visits"),
+  dashboardSidebar(disable = TRUE),
+  dashboardBody(
+    box("A message here",
+        width = 12,
+        plotOutput("plot")
+    )
+  )
+)
+
+# ////////////////////////////////////////////////////////////////////////////
+# Server
+# ////////////////////////////////////////////////////////////////////////////
+server <- function(input, output, session) {
+  
+  # Draw station map ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  
+  
+  # Get availability ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  availability <- reactive({
+    weekends
+  })
+  
+  # Create plot of availability~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  output$plot <- renderPlot({
+    availability() %>%
+      ggplot() +
+      geom_sf(aes(fill=log10(Visits)), data = region_zips %>%
+                left_join(weekends, by = c("ZCTA5CE20" = "Zipcode"))
+              , color = "white", linewidth = 0.05) +
+      geom_sf(data = state_bounds, fill = NA, color = "black", linewidth = 0.6) +
+      scale_fill_viridis_c(option = "plasma", na.value = "grey90", name = "Count") +
+      coord_sf(
+        xlim = madison$lng[1] + c(-1, 1),  # Longitude (West to East)
+        ylim = madison$lat[1] + c(-1, 1)     # Latitude (South to North)
+      ) +
+      theme_void()
+    
+      
+  })
+  
+}
+
+# ////////////////////////////////////////////////////////////////////////////
+# Run the app
+# ////////////////////////////////////////////////////////////////////////////
+shinyApp(ui = ui, server = server)

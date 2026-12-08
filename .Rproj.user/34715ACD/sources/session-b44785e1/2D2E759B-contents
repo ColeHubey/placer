@@ -1,0 +1,7 @@
+library(readr)
+
+Origin_SSCB_2022 <- read_csv("data/SpecificEvents/Event Visitors By Origin SSCB 2022 zcta.csv")
+Origin_SSCB_2023 <- read_csv("data/SpecificEvents/Event Visitors By Origin SSCB 2023 zcta.csv")
+Origin_SSCB_2024 <- read_csv("data/SpecificEvents/Event Visitors By Origin SSCB 2024 zcta.csv")
+Origin_SSCB_2025 <- read_csv("data/SpecificEvents/Event Visitors By Origin SSCB 2025 zcta.csv")
+Origin_SSCB_2026 <- read_csv("data/SpecificEvents/Event Visitors By Origin SSCB 2026 zcta.csv")

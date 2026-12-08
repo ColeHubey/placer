@@ -1,0 +1,19 @@
+library(readr)
+
+Origin_Chautauqua_2024 <- read_csv("data/SpecificEvents/Event Visitors By Origin Chautauqua 2024 zcta.csv")
+Origin_Chautauqua_2025 <- read_csv("data/SpecificEvents/Event Visitors By Origin Chautauqua 2025 zcta.csv")
+Origin_Chautauqua_2026 <- read_csv("data/SpecificEvents/Event Visitors By Origin Chautauqua 2026zcta.csv")
+
+
+
+
+
+
+
+
+
+
+
+
+
+

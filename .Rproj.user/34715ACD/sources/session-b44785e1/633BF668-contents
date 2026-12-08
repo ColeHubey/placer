@@ -1,0 +1,58 @@
+# Correlation.R
+
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+correlation_data <- function(year, event1, event2) {
+  
+  build_event_table(
+    year = year,
+    events = c(event1, event2),
+    top_n = 100000
+  )
+  
+}
+
+correlation_plot <- function(year, event1, event2) {
+  
+  df <- correlation_data(year, event1, event2)
+  
+  xcol <- paste0(event1, "Visits")
+  ycol <- paste0(event2, "Visits")
+  
+  ggplot(
+    df,
+    aes_string(
+      x = xcol,
+      y = ycol
+    )
+  ) +
+    geom_point() +
+    geom_smooth(
+      method = "lm",
+      se = FALSE,
+      color = "red"
+    ) +
+    labs(
+      title = paste(event1, "vs", event2),
+      x = event1,
+      y = event2
+    )
+  
+}
+
+correlation_value <- function(year, event1, event2) {
+  
+  df <- correlation_data(year, event1, event2)
+  
+  xcol <- paste0(event1, "Visits")
+  ycol <- paste0(event2, "Visits")
+  
+  cor(
+    df[[xcol]],
+    df[[ycol]],
+    use = "complete.obs"
+  )
+  
+}

@@ -1,0 +1,41 @@
+library(readr)
+library(hanoverbase)
+
+Regatta_2024 <- read_csv("data/SpecificEvents/Event Visitors By Origin Regatta 2024 zcta.csv", 
+                         col_types = cols(`% of Visits` = col_number(), 
+                                          Visits = col_number(), `% YoY Change in Visits` = col_number()))
+Regatta_2025 <- read_csv("data/SpecificEvents/Event Visitors By Origin Regatta 2025 zcta.csv", 
+                         col_types = cols(`% of Visits` = col_number(), 
+                                          Visits = col_number(), `% YoY Change in Visits` = col_number()))
+Regatta_2026 <- read_csv("data/SpecificEvents/Event Visitors By Origin Regatta 2026 zcta.csv", 
+                         col_types = cols(`% of Visits` = col_number(), 
+                                          Visits = col_number(), `% YoY Change in Visits` = col_number()))
+View(Event_Visitors_By_Origin_Regatta_2026_zcta)
+
+Regatta_2024$Year <- 2024
+Regatta_2025$Year <- 2025
+Regatta_2026$Year <- 2026
+
+RegattaAll <- rbind(Regatta_2024, Regatta_2025, Regatta_2026)
+
+names(RegattaAll)
+
+RegattaByState <- RegattaAll %>% group_by(Year, State) %>% summarise(Visits = sum(Visits, na.rm = TRUE))
+
+RegattaWide <- RegattaAll %>% pivot_wider(id_cols = c(Zipcode, City, State),
+                                          names_from = Year, names_prefix = "year",
+                                          values_from = Visits)
+sum(~Visits|Year, data=RegattaAll, na.rm=TRUE)
+
+names(RegattaWide)
+ggplot(RegattaWide) + aes(x=year2025, y =year2026) + geom_point() +
+  scale_x_log10() + scale_y_log10()
+ggplot(RegattaByState) + aes(x=Year, y = Visits, color=State) + geom_line() + 
+  scale_y_log10()
+
+
+
+
+
+
+

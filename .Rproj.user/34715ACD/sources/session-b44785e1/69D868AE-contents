@@ -1,0 +1,119 @@
+all2025 <- function(
+    ranks = 1:25
+) {
+  
+  Origin_Chautauqua_2025 <- read_csv(
+    "data/SpecificEvents/Event Visitors By Origin Chautauqua 2025 zcta.csv",
+    col_types = cols(
+      `% of Visits` = col_number(),
+      Visits = col_number(),
+      `% YoY Change in Visits` = col_number()
+    )
+  ) %>%
+    group_by(City) %>%
+    summarise(
+      `% of Visits` = sum(`% of Visits`, na.rm = TRUE),
+      Visits = sum(Visits, na.rm = TRUE),
+      .groups = "drop"
+    )
+  
+  Regatta_2025 <- read_csv(
+    "data/SpecificEvents/Event Visitors By Origin Regatta 2025 zcta.csv",
+    col_types = cols(
+      `% of Visits` = col_number(),
+      Visits = col_number(),
+      `% YoY Change in Visits` = col_number()
+    )
+  ) %>%
+    group_by(City) %>%
+    summarise(
+      `% of Visits` = sum(`% of Visits`, na.rm = TRUE),
+      Visits = sum(Visits, na.rm = TRUE),
+      .groups = "drop"
+    )
+  
+  SSCB_2025 <- read_csv(
+    "data/SpecificEvents/Event Visitors By Origin SSCB 2025 zcta.csv",
+    col_types = cols(
+      `% of Visits` = col_number(),
+      Visits = col_number(),
+      `% YoY Change in Visits` = col_number()
+    )
+  ) %>%
+    group_by(City) %>%
+    summarise(
+      `% of Visits` = sum(`% of Visits`, na.rm = TRUE),
+      Visits = sum(Visits, na.rm = TRUE),
+      .groups = "drop"
+    )
+  
+  Origin_Unbroken_2025 <- read_csv(
+    "data/SpecificEvents/Event Visitors By Origin Unbroken 2025 zcta.csv",
+    col_types = cols(
+      `% of Visits` = col_number(),
+      Visits = col_number(),
+      `% YoY Change in Visits` = col_number()
+    )
+  ) %>%
+    group_by(City) %>%
+    summarise(
+      `% of Visits` = sum(`% of Visits`, na.rm = TRUE),
+      Visits = sum(Visits, na.rm = TRUE),
+      .groups = "drop"
+    )
+  
+  all_events_2025 <- Origin_Chautauqua_2025 %>%
+    select(
+      City,
+      ChautauquaVisits = Visits
+    ) %>%
+    full_join(
+      Regatta_2025 %>%
+        select(
+          City,
+          RegattaVisits = Visits
+        ),
+      by = "City"
+    ) %>%
+    full_join(
+      SSCB_2025 %>%
+        select(
+          City,
+          SSCBVisits = Visits
+        ),
+      by = "City"
+    ) %>%
+    full_join(
+      Origin_Unbroken_2025 %>%
+        select(
+          City,
+          UnbrokenVisits = Visits
+        ),
+      by = "City"
+    ) %>%
+    mutate(
+      across(-City, ~ tidyr::replace_na(.x, 0))
+    ) %>%
+    mutate(
+      TotalVisits =
+        ChautauquaVisits +
+        RegattaVisits +
+        SSCBVisits +
+        UnbrokenVisits
+    ) %>%
+    arrange(desc(TotalVisits)) %>%
+    slice_head(n = 25) %>%
+    mutate(Rank = row_number()) %>%
+    filter(Rank %in% ranks) %>%
+    select(
+      Rank,
+      City,
+      ChautauquaVisits,
+      RegattaVisits,
+      SSCBVisits,
+      UnbrokenVisits,
+      TotalVisits
+    )
+  
+  all_events_2025
+}
